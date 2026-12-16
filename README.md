@@ -1,11 +1,15 @@
-<div align="center">
+# Farmer ID Studio — Offline Digital Farmer ID Card Maker
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Privacy-first, offline-capable web application that converts AgriStack Farmer Registration PDFs into verified, customizable, print-ready CR80 (85.60 × 53.98 mm) Farmer Information Cards completely inside the browser.
 
-  <h1>Built with AI Studio</h2>
+## Development & Verification Commands
+- Install dependencies: `npm install`
+- Run dev server: `npm run dev`
+- Type-check: `npm run lint`
+- Production build: `npm run build`
+- Run unit tests: `npx --yes tsx --test src/test/extraction-and-card.test.ts`
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Documentation
+- `docs/ARCHITECTURE.md` — Client-only architecture and local IndexedDB schema.
+- `docs/PRIVACY-AND-SECURITY.md` — Privacy guarantees and optional Web Crypto AES-GCM encryption.
+- `docs/OFFLINE-SETUP.md` — PWA installation, offline OCR traineddata import, and CR80 printing.

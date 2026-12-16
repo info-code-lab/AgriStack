@@ -1,0 +1,6 @@
+{
+  "name": "Farmer ID Studio",
+  "description": "Offline-first AgriStack Farmer Registration PDF to digital Farmer Information Card studio with local extraction, verification, visual template customization, and print-ready exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

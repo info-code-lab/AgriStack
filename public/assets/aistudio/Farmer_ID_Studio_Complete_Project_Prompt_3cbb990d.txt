@@ -1,0 +1,1019 @@
+FARMER ID STUDIO
+COMPLETE PROJECT SPECIFICATION & AI DEVELOPMENT PROMPT
+Offline AgriStack PDF to Digital Farmer ID Card Generator
+
+============================================================
+0. INSTRUCTIONS TO THE AI DEVELOPER
+============================================================
+
+Act as a principal software architect, senior React/TypeScript engineer, PDF/OCR specialist, privacy and application-security engineer, database designer, and expert UI/UX designer.
+
+Build a complete, production-quality application named:
+
+FARMER ID STUDIO
+Offline Digital Farmer ID Card Maker
+
+This is a real implementation project, not a prototype, static mockup, or demo. Do not stop after creating a dashboard. Implement the complete workflow, functional controls, local PDF extraction, editable data review, card generation, template customization, export, offline support, tests, and documentation.
+
+Work step by step. Before coding, inspect the supplied reference PDF and both reference card images. Create an implementation plan and project structure. Then implement each phase, run tests, fix errors, and report what is genuinely complete. Never claim a feature works unless it has been implemented and tested.
+
+If a requirement is technically impossible or a source PDF does not contain a field, explain that limitation and provide a safe alternative. Never fabricate farmer details, official IDs, government approval, verification status, QR destinations, or missing values.
+
+============================================================
+1. PROJECT GOAL
+============================================================
+
+Create a privacy-first web application that allows a user to:
+
+1. Install/open the application.
+2. Upload one AgriStack Farmer Registration PDF or multiple PDFs.
+3. Process every PDF locally in the browser.
+4. Extract farmer details, photograph, residential details, land records, land totals, and consent information when present.
+5. Review and correct extracted information.
+6. Choose a front-and-back Farmer Information Card template.
+7. Customize the template using a visual editor.
+8. Generate a digital card automatically.
+9. Preview the front and back.
+10. Download PNG and print-ready PDF files directly to the device.
+11. Optionally generate multiple cards and download them as a ZIP.
+12. Continue using the application offline after its first successful installation and asset caching.
+
+ABSOLUTE PRIVACY PRINCIPLE:
+No farmer PDF, photograph, extracted personal information, Aadhaar number, land record, generated card, or other personal data may be uploaded to a server or sent to an external service. All document processing and card generation must happen on the user's device.
+
+The application must not require an account, login, cloud database, subscription, or internet connection for normal use after initial installation.
+
+============================================================
+2. SOURCE DOCUMENTS AND REFERENCE DESIGN
+============================================================
+
+Use the user-provided source materials as the primary implementation references:
+
+A. AgriStack Farmer Registration PDF:
+- A 9-page sample PDF.
+- Page 1: farmer enrollment number, Farmer ID field, farmer photograph, farmer personal details, contact details.
+- Page 2: residential details and beginning of land ownership table.
+- Pages 2–8: land ownership records.
+- Page 8: total land area owned and number of lands owned.
+- Page 9: consent text, date, and farmer name.
+
+B. Farmer ID Card Reference Image 1:
+- Use as inspiration for the front side.
+- Header area with AgriStack / Government-style branding.
+- Farmer photograph.
+- Farmer name, gender, DOB, caste, area if available, Aadhaar field only if explicitly authorized and required, Farmer ID, QR area, approval/registration date, and footer.
+
+C. Farmer ID Card Reference Image 2:
+- Use as inspiration for the reverse side.
+- Ministry/department-style heading area.
+- Farmer address.
+- Land record table with Khata/Khasra/Area-style fields where supported by the source.
+- Download/registration date and footer information.
+
+IMPORTANT SOURCE-ACCURACY RULES:
+- Do not assume that every PDF has exactly 9 pages.
+- Do not assume that every PDF uses the same layout, language, font, or page order.
+- Do not invent a Farmer ID if the source shows a dash or blank.
+- Do not confuse the enrollment number with the Farmer ID.
+- Do not treat a sample/reference card as proof of government authorization.
+- Do not copy fake contact numbers, fake URLs, fake QR codes, or sample identity values from reference images.
+- Make branding, logo, labels, footer text, and disclaimers editable.
+- Clearly label generated output as a user-created information card, not an officially issued or verified government identity document unless the user supplies verifiable authorization and the application has a legitimate verification mechanism.
+
+============================================================
+3. TECHNOLOGY STACK
+============================================================
+
+Use a modern, maintainable, fully client-side architecture.
+
+Core:
+- React
+- TypeScript with strict mode
+- Vite
+- Tailwind CSS
+- A well-maintained accessible component library or carefully built reusable components
+- Lucide icons or another locally bundled icon set
+
+PDF and image processing:
+- PDF.js for local PDF text extraction and page rendering.
+- Tesseract.js for optional local OCR of scanned pages.
+- OCR language data must be packaged/cached for offline use. Include English and Bengali where practical.
+- Canvas API or an equivalent local rendering approach for card composition.
+- Image processing using browser-native APIs.
+- QR code generation using a locally bundled library.
+- jsPDF or an equivalent client-side PDF library.
+- JSZip for optional bulk export.
+
+Offline:
+- PWA manifest.
+- Service Worker.
+- Workbox or a reliable Vite PWA integration.
+- Web Workers for heavy PDF/OCR processing.
+- All required JavaScript, CSS, icons, fonts, OCR models, and app assets must be served locally after installation.
+
+Data:
+- No remote database.
+- Use in-memory application state for active PDF sessions and extracted farmer records.
+- IndexedDB may be used only for explicitly approved local-only preferences/templates and optional user-opt-in encrypted local projects, as specified in Section 10.
+- Do not use localStorage for farmer personal information.
+- Do not add analytics, tracking, advertising SDKs, telemetry, crash-report uploads, or remote logging.
+
+Do not use:
+- Firebase
+- Supabase
+- Cloudinary
+- Google Vision API
+- AWS Textract
+- External OCR APIs
+- External QR APIs
+- Remote font services
+- CDN dependencies required at runtime
+- Any backend endpoint for processing or storing personal data
+
+============================================================
+4. COMPLETE APPLICATION NAVIGATION
+============================================================
+
+Build a responsive application shell with a collapsible sidebar on desktop and a mobile-friendly navigation menu.
+
+Main navigation:
+1. Dashboard
+2. Create Farmer ID
+3. Bulk ID Generator
+4. Template Studio
+5. My Templates
+6. Session History
+7. Settings
+8. Privacy & Security
+9. Help / User Guide
+
+Top navigation:
+- Application logo and name.
+- Current offline/online indicator.
+- Current session status.
+- Help button.
+- Settings menu.
+
+Dashboard:
+- Prominent "Upload Farmer Registration PDF" action.
+- Drag-and-drop upload panel.
+- Supported format information.
+- Recent session activity (memory-only).
+- Number of files processed in the current session.
+- Number of cards generated in the current session.
+- Quick template previews.
+- Privacy status showing "Processing locally on this device".
+- Clear session action.
+
+Do not show fabricated analytics, sample farmers, fake activity, or demo records. Empty states must be honest and useful.
+
+============================================================
+5. PDF UPLOAD AND DOCUMENT VALIDATION
+============================================================
+
+Supported input:
+- PDF
+- JPG
+- JPEG
+- PNG
+
+Upload requirements:
+- Single-file and multi-file selection.
+- Drag-and-drop.
+- File name and file size display.
+- Page count detection.
+- File type and size validation.
+- Password-protected PDF error handling.
+- Corrupted PDF error handling.
+- Duplicate file warning within the current session.
+- Clear/remove file action.
+- Processing cancellation.
+- Progress indicator.
+- No upload request or network transfer.
+
+The application must inspect PDFs locally and determine whether each page has selectable text or requires OCR.
+
+For a PDF containing both text and scanned pages, use text extraction where available and OCR only for pages that need it.
+
+Use a Web Worker where practical so large documents do not freeze the interface.
+
+============================================================
+6. PDF DATA EXTRACTION ENGINE
+============================================================
+
+Create a modular extraction pipeline:
+
+Step 1: Load PDF locally using PDF.js.
+Step 2: Inspect page count and page dimensions.
+Step 3: Extract selectable text from each page.
+Step 4: Identify pages and sections using labels, text patterns, and layout clues.
+Step 5: If text is missing or insufficient, render the relevant page locally and run OCR.
+Step 6: Normalize whitespace and line breaks without destroying table relationships.
+Step 7: Extract candidate fields and land-record rows.
+Step 8: Attach a confidence score and source page reference to every extracted field.
+Step 9: Validate formats and relationships.
+Step 10: Present the result for human verification before card generation.
+
+Create separate modules for:
+- PDF loading.
+- Text extraction.
+- OCR.
+- Page classification.
+- Field extraction.
+- Table extraction.
+- Photograph extraction.
+- Data normalization.
+- Validation.
+- Confidence scoring.
+
+Do not rely on one fragile regular expression for the entire document. Use a combination of label matching, page context, table geometry, text positions, and OCR confidence.
+
+If a field cannot be extracted reliably:
+- Mark it as missing or uncertain.
+- Show the source page when possible.
+- Ask the user to correct it manually.
+- Never guess.
+
+============================================================
+7. DATA FIELDS AND COMPLETE RECORD STRUCTURE
+============================================================
+
+Create a typed FarmerRecord model.
+
+A. Registration:
+- enrollmentNumber
+- farmerId
+- registrationDate, if present
+- approvalDate, if present
+- sourceFileName
+- sourcePageCount
+
+B. Personal:
+- farmerNameEnglish
+- farmerNameLocal
+- gender
+- dateOfBirth
+- age, if explicitly present or safely calculated from a verified DOB and a clearly defined reference date
+- casteCategory
+- identifierNameEnglish
+- identifierNameLocal
+- photograph
+
+C. Contact:
+- mobileNumber
+- emailAddress
+
+D. Residential:
+- addressEnglish
+- addressLocal
+- careOfName
+- village
+- postOffice
+- policeStation
+- subDistrict
+- district
+- state
+- pinCode
+- areaClassification, only if present
+
+E. Farmer/occupation:
+- farmerType
+- occupation
+
+F. Land ownership:
+Each land entry must support:
+- state
+- district
+- subDistrict
+- village
+- surveyOrRecordNumber
+- subSurveyNumber
+- khataNumber, if present
+- khasraNumber, if present
+- area
+- areaUnit
+- ownerName
+- identifierName
+- identifierType
+- ownerType
+- sourcePage
+
+G. Land summary:
+- totalLandArea
+- totalLandAreaUnit
+- totalLandRecords
+
+H. Consent:
+- consentText, if present
+- consentDate, if present
+- farmerNameOnConsent, if present
+
+I. Extraction metadata:
+- field confidence
+- extraction method (PDF text or OCR)
+- source page number
+- user-corrected flag
+- validation warnings
+
+Use null or empty values for missing information. Do not use invented defaults.
+
+============================================================
+8. DATA REVIEW AND VERIFICATION SCREEN
+============================================================
+
+After extraction, display a structured review page before generating a card.
+
+Sections:
+1. Registration Details
+2. Farmer Personal Details
+3. Contact Details
+4. Residential Details
+5. Farmer Type and Occupation
+6. Land Ownership Records
+7. Land Summary
+8. Consent Information
+9. Photograph
+
+Requirements:
+- Every field must be editable.
+- Display confidence or uncertainty clearly.
+- Show source page number where available.
+- Highlight missing required card fields.
+- Allow manual photo replacement.
+- Allow photo crop and reposition.
+- Allow adding, editing, deleting, and reordering land rows.
+- Recalculate land-record count only from the rows actually present.
+- Do not silently overwrite user corrections.
+- Provide a final confirmation before card generation.
+
+============================================================
+9. DIGITAL FARMER CARD GENERATOR
+============================================================
+
+Generate a front and back digital card automatically after user verification.
+
+Default physical card size:
+- CR80: 85.60 mm × 53.98 mm.
+- Landscape orientation.
+- Front and back.
+- High-resolution export suitable for printing.
+- Provide a safe print margin and optional bleed/crop marks.
+
+Front-side fields:
+- Editable logo and heading.
+- Farmer photograph.
+- Farmer name in English.
+- Farmer name in local language, if available.
+- Gender.
+- Date of birth.
+- Caste category, if available and appropriate.
+- Area classification, if available.
+- Farmer ID, only if present in the source.
+- Enrollment number, optionally shown with a clear label.
+- Registration/approval date, if present.
+- Optional QR code.
+- Editable footer and disclaimer.
+
+Back-side fields:
+- Address.
+- Village, post office, district, state, PIN.
+- Contact information only if user chooses to include it.
+- Land ownership summary.
+- Total land area and unit.
+- Total land record count.
+- Optional compact land-record table.
+- Editable footer and disclaimer.
+
+Card rules:
+- Never invent a government emblem or official seal.
+- Allow the user to upload a logo they are authorized to use.
+- Never imply the card is a government-issued identity card.
+- Include an editable disclaimer such as:
+  "Farmer Information Card – Generated from user-provided registration records. Not an official government identity document."
+- Missing fields should be hidden or shown as "Not available", based on a template setting.
+- Do not print Aadhaar by default.
+
+============================================================
+10. DATABASE AND LOCAL DATA STORAGE ARCHITECTURE
+============================================================
+
+The application has NO server database and NO cloud database.
+
+Explain this clearly in the documentation. The user requested local/offline processing, so the data architecture must remain on-device.
+
+A. Runtime storage (default):
+- Active PDF bytes: memory only.
+- Extracted FarmerRecord objects: memory only.
+- Photographs: memory only.
+- Card previews: memory/object URLs only.
+- Export files: generated in memory and downloaded directly.
+- Session history: memory only.
+- Clear session on user request and on app reload/close where practical.
+
+B. IndexedDB (local device only):
+Use IndexedDB only for non-personal application settings and reusable templates by default.
+
+Suggested database name:
+farmer_id_studio_local
+
+Object stores:
+
+1. app_settings
+   - key
+   - theme
+   - defaultCardSize
+   - defaultExportFormat
+   - language
+   - offlineAssetsVersion
+   - updatedAt
+
+2. templates
+   - templateId
+   - templateName
+   - description
+   - frontLayoutJSON
+   - backLayoutJSON
+   - colorPalette
+   - typographySettings
+   - fieldVisibility
+   - cardDimensions
+   - createdAt
+   - updatedAt
+
+3. template_assets
+   - assetId
+   - templateId
+   - assetType
+   - locally stored logo/background asset
+   - createdAt
+
+4. user_preferences
+   - key
+   - value
+   - updatedAt
+
+Do not put farmer names, Aadhaar numbers, phone numbers, addresses, land records, PDFs, photographs, or generated personal ID cards in these default persistent stores.
+
+C. Optional local project saving:
+If a future/local-project feature is implemented, it must be disabled by default and require explicit user opt-in. It must:
+- Stay entirely on the device.
+- Explain exactly what will be saved.
+- Encrypt sensitive project data using Web Crypto AES-GCM.
+- Derive or protect the encryption key using a user-controlled passphrase; never hardcode a key.
+- Never sync or upload data.
+- Provide export and permanent delete controls.
+- Warn that losing the passphrase may make the project unrecoverable.
+- Avoid storing Aadhaar unless absolutely necessary and explicitly requested.
+- Never claim that browser storage is equivalent to a secure hardware vault.
+
+D. No server schema:
+Do not create PostgreSQL, MySQL, MongoDB, Firebase, Supabase, or other server database tables. Do not add a backend merely to satisfy a conventional full-stack template. Document that this is intentionally a client-only application.
+
+E. Data lifecycle:
+- Show a clear "Clear Current Session" action.
+- Revoke object URLs when no longer needed.
+- Release PDF workers and OCR workers when finished.
+- Clear in-memory farmer data when the session is reset.
+- Do not persist personal records silently.
+- Do not include personal information in filenames unless the user explicitly chooses it.
+- Do not write sensitive information to logs, browser console, analytics, or error reports.
+
+============================================================
+11. TEMPLATE STUDIO – VISUAL CARD CUSTOMIZER
+============================================================
+
+Build a genuinely functional visual editor, not a static settings page.
+
+Template editor layout:
+- Left panel: fields, layers, assets, and design controls.
+- Center: live front/back card canvas.
+- Right panel: selected element properties.
+- Top toolbar: undo, redo, zoom, preview, save template, reset, export.
+
+Features:
+- Front and back side tabs.
+- Drag-and-drop elements.
+- Resize and reposition elements.
+- Alignment guides and snapping.
+- Layer ordering.
+- Lock/unlock elements.
+- Show/hide elements.
+- Add text.
+- Add labels.
+- Add shapes and lines.
+- Upload logo.
+- Upload/change photograph.
+- Add optional QR code.
+- Font family, font size, weight, and alignment.
+- Background color and image.
+- Border, radius, and shadow.
+- Element spacing and padding.
+- Field visibility.
+- Local-language typography.
+- Undo and redo.
+- Zoom controls.
+- Live preview.
+- Save reusable template locally.
+- Duplicate template.
+- Rename template.
+- Delete template.
+- Reset to default.
+
+Provide professionally designed starting templates:
+1. Agri Green – clean agriculture-inspired layout.
+2. Premium White & Green.
+3. Modern Blue & White.
+4. Minimal Official-Style Information Card.
+5. Custom Blank Template.
+
+Do not reproduce official government branding in a misleading way. All logos, headings, and disclaimers must be editable.
+
+============================================================
+12. QR CODE RULES
+============================================================
+
+Generate QR codes locally using a bundled library.
+
+Default QR data should be a non-sensitive card reference or a user-entered custom text value.
+
+Never include Aadhaar number, full phone number, full residential address, or other sensitive personal information by default.
+
+Do not create a QR code that pretends to verify a government record. If no official verification URL or signed verification mechanism is supplied, label the QR code as an optional locally generated information QR only.
+
+Allow the user to:
+- Enable/disable QR.
+- Choose permitted fields.
+- Preview QR content.
+- Change size and position.
+- Download QR image separately.
+
+============================================================
+13. BULK PDF PROCESSING
+============================================================
+
+Allow users to select multiple PDFs.
+
+Workflow:
+1. Select multiple PDF files.
+2. Validate each file locally.
+3. Process documents independently.
+4. Show per-file progress.
+5. Extract each farmer record separately.
+6. Display review status for each record.
+7. Allow corrections independently.
+8. Generate one card set per farmer.
+9. Download individual cards.
+10. Download all approved cards as a ZIP.
+
+Rules:
+- Never merge two farmers' information.
+- Never assume that a failed extraction is an empty record.
+- Report errors per file.
+- Allow retry and removal.
+- Allow cancellation.
+- Do not create a permanent history of personal records.
+
+============================================================
+14. EXPORT AND PRINT
+============================================================
+
+Required exports:
+- Front side PNG.
+- Back side PNG.
+- Combined two-sided PDF.
+- Print-ready PDF.
+- Optional A4 sheet with multiple cards.
+- ZIP for bulk generation.
+
+Requirements:
+- Correct CR80 physical dimensions.
+- High-resolution rendering.
+- Correct front/back orientation.
+- User-selectable page size.
+- Print margins.
+- Optional bleed and crop marks.
+- Bengali and English font embedding where supported.
+- Verify that exported files open correctly.
+- Direct browser download with no server round trip.
+
+Never display a successful download message until the file has actually been generated and the download action has been initiated.
+
+============================================================
+15. OFFLINE-FIRST PWA REQUIREMENTS
+============================================================
+
+The application must be installable as a PWA on supported desktop and Android browsers.
+
+Offline requirements:
+- Cache the application shell.
+- Cache JavaScript and CSS bundles.
+- Cache icons and local fonts.
+- Cache PDF/OCR libraries.
+- Cache required OCR language models.
+- Cache default templates.
+- Do not rely on CDNs.
+- Do not make remote API calls.
+- Do not require a network connection to process PDFs or generate cards after all required assets have been installed.
+
+Display:
+- Online status.
+- Offline status.
+- Installation guidance.
+- Offline readiness status.
+- Missing offline asset warnings.
+
+Important:
+The first visit/install must load the application and all required offline assets successfully. Clearly explain that the initial installation and asset download require internet access. Do not falsely claim first-time use can happen without any prior installation or cached assets.
+
+Test the application with the browser network disabled.
+
+============================================================
+16. PRIVACY AND SECURITY RULES
+============================================================
+
+These rules are mandatory and must be tested.
+
+1. No PDF upload endpoint.
+2. No farmer-data API.
+3. No cloud storage.
+4. No external OCR.
+5. No analytics or tracking.
+6. No third-party session replay.
+7. No personal data in URL parameters.
+8. No personal data in console logs.
+9. No personal data in telemetry.
+10. No silent persistent storage.
+11. No automatic cloud backup.
+12. No remote font loading.
+13. No remote image loading for generated cards.
+14. No hidden network requests containing user data.
+15. No fake government verification.
+16. No fabricated Farmer ID.
+17. No default Aadhaar printing.
+18. Clear user consent before any optional local persistence.
+19. Clear all temporary data when the user resets the session.
+20. Provide a privacy page explaining exactly what is processed and stored locally.
+
+Use Content Security Policy and other appropriate browser security headers where hosting permits. Keep dependencies maintained and minimize the dependency footprint.
+
+============================================================
+17. ACCESSIBILITY AND USER EXPERIENCE
+============================================================
+
+Design quality must be at a professional commercial SaaS standard, while preserving offline operation.
+
+Use a strong design system:
+- Consistent spacing scale.
+- Consistent typography hierarchy.
+- Clear visual grouping.
+- Accessible color contrast.
+- Keyboard navigation.
+- Visible focus states.
+- Proper labels and validation messages.
+- Responsive desktop, tablet, and mobile layouts.
+- Helpful empty states.
+- Clear loading, success, and error states.
+- No decorative controls that do nothing.
+
+Use a restrained agricultural visual identity:
+- Deep green as the primary accent.
+- White and warm neutral backgrounds.
+- Dark readable text.
+- Subtle borders and shadows.
+- Professional icons.
+- Clean cards and tables.
+- Avoid excessive gradients, clutter, and oversized decorative elements.
+
+The interface should feel trustworthy, simple, fast, and suitable for daily use in a CSC or cyber café.
+
+============================================================
+18. COMPLETE PROJECT FOLDER STRUCTURE
+============================================================
+
+Use a clean, modular project structure similar to:
+
+farmer-id-studio/
+|
+|-- public/
+|   |-- icons/
+|   |-- fonts/
+|   |-- ocr/
+|   |-- templates/
+|   |-- manifest.webmanifest
+|   |-- offline.html
+|
+|-- src/
+|   |-- app/
+|   |   |-- App.tsx
+|   |   |-- routes.tsx
+|   |   |-- providers/
+|   |
+|   |-- components/
+|   |   |-- layout/
+|   |   |-- navigation/
+|   |   |-- upload/
+|   |   |-- forms/
+|   |   |-- tables/
+|   |   |-- dialogs/
+|   |   |-- feedback/
+|   |
+|   |-- pages/
+|   |   |-- DashboardPage.tsx
+|   |   |-- CreateFarmerIdPage.tsx
+|   |   |-- BulkGeneratorPage.tsx
+|   |   |-- DataReviewPage.tsx
+|   |   |-- TemplateStudioPage.tsx
+|   |   |-- TemplatesPage.tsx
+|   |   |-- SessionHistoryPage.tsx
+|   |   |-- SettingsPage.tsx
+|   |   |-- PrivacyPage.tsx
+|   |   |-- HelpPage.tsx
+|   |
+|   |-- features/
+|   |   |-- pdf-import/
+|   |   |-- extraction/
+|   |   |-- ocr/
+|   |   |-- farmer-record/
+|   |   |-- card-generator/
+|   |   |-- template-editor/
+|   |   |-- qr-generator/
+|   |   |-- export/
+|   |   |-- bulk-processing/
+|   |
+|   |-- workers/
+|   |   |-- pdf.worker.ts
+|   |   |-- ocr.worker.ts
+|   |
+|   |-- database/
+|   |   |-- indexeddb.ts
+|   |   |-- schema.ts
+|   |   |-- migrations.ts
+|   |   |-- template-repository.ts
+|   |   |-- settings-repository.ts
+|   |
+|   |-- hooks/
+|   |-- stores/
+|   |-- types/
+|   |   |-- farmer.ts
+|   |   |-- land-record.ts
+|   |   |-- template.ts
+|   |   |-- extraction.ts
+|   |
+|   |-- utils/
+|   |-- styles/
+|   |-- assets/
+|   |-- test/
+|   |
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- DATA-DICTIONARY.md
+|   |-- PRIVACY-AND-SECURITY.md
+|   |-- OFFLINE-SETUP.md
+|   |-- USER-GUIDE.md
+|   |-- TEST-PLAN.md
+|
+|-- package.json
+|-- tsconfig.json
+|-- vite.config.ts
+|-- tailwind.config.ts
+|-- README.md
+
+Adjust the structure if necessary, but preserve clear separation between UI, PDF extraction, OCR, local storage, card rendering, and export logic.
+
+============================================================
+19. STEP-BY-STEP IMPLEMENTATION PLAN
+============================================================
+
+Do not attempt to implement everything in one unverified step. Follow these phases in order.
+
+PHASE 1 – Requirements and source inspection
+- Inspect the supplied PDF and both card images.
+- Document actual source fields and page structure.
+- Identify fields that may be missing or inconsistent.
+- Write the architecture and implementation plan.
+- Define data types and extraction rules.
+
+PHASE 2 – Project foundation
+- Create React, TypeScript, and Vite project.
+- Configure Tailwind and reusable UI components.
+- Configure strict TypeScript and linting.
+- Create the responsive application shell.
+- Build all navigation routes and empty states.
+
+PHASE 3 – Local PDF upload
+- Implement drag-and-drop and file selection.
+- Add validation and page count detection.
+- Add PDF preview.
+- Confirm that no file upload request is made.
+
+PHASE 4 – Extraction engine
+- Implement PDF.js text extraction.
+- Implement local OCR fallback.
+- Add page classification.
+- Add personal-field extraction.
+- Add land-table extraction.
+- Add photograph handling where technically possible.
+- Add confidence scores and source-page tracking.
+
+PHASE 5 – Data review
+- Build editable forms.
+- Build land-record table editor.
+- Add missing-field warnings.
+- Add manual photograph replacement.
+- Add final confirmation.
+
+PHASE 6 – Card generator
+- Implement CR80 front and back canvas.
+- Create professional default templates.
+- Map verified FarmerRecord fields to template elements.
+- Handle missing values safely.
+- Add optional QR code.
+
+PHASE 7 – Template Studio
+- Implement drag-and-drop editor.
+- Add property controls.
+- Add layers and alignment.
+- Add front/back editing.
+- Add save, duplicate, rename, and delete template functions.
+- Persist only permitted template settings locally.
+
+PHASE 8 – Export
+- Implement PNG export.
+- Implement two-sided PDF export.
+- Implement print-ready export.
+- Implement A4 multi-card sheet.
+- Implement ZIP bulk export.
+- Test actual output dimensions and readability.
+
+PHASE 9 – Offline PWA
+- Configure manifest and service worker.
+- Bundle local libraries, fonts, and OCR models.
+- Implement offline readiness indicator.
+- Test after disabling internet.
+- Fix all missing asset/network dependencies.
+
+PHASE 10 – Privacy and security audit
+- Inspect all network requests.
+- Verify no personal data leaves the device.
+- Verify no personal data is persisted by default.
+- Verify clear-session behavior.
+- Check object URL and worker cleanup.
+- Review dependencies and security configuration.
+
+PHASE 11 – Testing and release
+- Run unit tests.
+- Run extraction tests.
+- Run component and workflow tests.
+- Test with the supplied 9-page PDF.
+- Test scanned PDFs and image files.
+- Test Bengali and English text.
+- Test bulk processing.
+- Test export and print dimensions.
+- Test offline installation and use.
+- Fix all critical issues.
+- Write setup and user documentation.
+
+At the end of each phase:
+1. List files created or changed.
+2. State what works.
+3. State what remains.
+4. Run relevant tests.
+5. Fix errors before moving on.
+
+============================================================
+20. TESTING AND ACCEPTANCE CRITERIA
+============================================================
+
+The project is not complete until these tests pass.
+
+PDF:
+- Searchable PDF extraction works.
+- Scanned PDF OCR works using local assets.
+- Mixed text/image PDF works.
+- Multi-page PDF works.
+- Corrupt and password-protected PDFs fail gracefully.
+- Page numbers and source references are correct.
+
+Data:
+- Enrollment number is not confused with Farmer ID.
+- Missing Farmer ID remains missing.
+- Farmer names and Bengali text are preserved.
+- Land rows are not merged or lost silently.
+- Total area and record count are not fabricated.
+- User corrections remain intact.
+- Confidence warnings are visible.
+
+Card:
+- Front and back render correctly.
+- Photograph can be replaced.
+- Missing fields are handled correctly.
+- CR80 dimensions are correct.
+- Bengali and English fonts render.
+- QR code follows privacy rules.
+- Disclaimer is visible and editable.
+
+Templates:
+- Elements can be moved and resized.
+- Front and back can be customized separately.
+- Templates can be saved and reopened locally.
+- Undo and redo work.
+- Reset works.
+- No fake buttons remain.
+
+Export:
+- PNG files open correctly.
+- PDF files open correctly.
+- Front/back order is correct.
+- Print dimensions are correct.
+- ZIP contains the expected cards.
+
+Privacy:
+- No farmer data is sent over the network.
+- No personal data is stored persistently by default.
+- No analytics or tracking is present.
+- Clear session removes active personal data.
+- No sensitive data appears in logs.
+
+Offline:
+- Previously installed application opens offline.
+- PDF extraction works offline.
+- OCR works offline after models are cached.
+- Template editing works offline.
+- QR generation works offline.
+- PNG/PDF/ZIP downloads work offline.
+
+============================================================
+21. DEVELOPMENT RULES – MUST FOLLOW
+============================================================
+
+RULE 1: Build real working features, not UI-only mockups.
+
+RULE 2: Never use fake/demo farmer records in production screens.
+
+RULE 3: Never hardcode sample farmer information from the reference PDF.
+
+RULE 4: Never invent missing fields or government-issued identifiers.
+
+RULE 5: Never upload documents or personal data to a server.
+
+RULE 6: Never introduce a cloud database or backend for farmer data.
+
+RULE 7: Keep personal data in memory by default.
+
+RULE 8: Persist only approved non-personal templates and settings.
+
+RULE 9: Do not use external APIs, CDNs, or remote OCR.
+
+RULE 10: All offline dependencies must be locally bundled or cached.
+
+RULE 11: Every visible button and control must perform its stated action.
+
+RULE 12: Use TypeScript types and validation; avoid unnecessary any types.
+
+RULE 13: Keep PDF/OCR processing separate from UI components.
+
+RULE 14: Handle errors and cancellation properly.
+
+RULE 15: Preserve Bengali and English text.
+
+RULE 16: Do not silently discard land records or user corrections.
+
+RULE 17: Do not print Aadhaar by default.
+
+RULE 18: Do not imply government verification or official issuance.
+
+RULE 19: Do not claim offline readiness until the required assets are available locally.
+
+RULE 20: Do not mark a phase complete without testing it.
+
+RULE 21: Do not leave TODOs, placeholder buttons, fake progress bars, or non-functional menu items in the final release.
+
+RULE 22: Keep the application lightweight, maintainable, accessible, and suitable for daily CSC/cyber café use.
+
+============================================================
+22. FINAL DELIVERY
+============================================================
+
+Deliver:
+- Complete source code.
+- Working React application.
+- Functional PDF upload and extraction.
+- Local OCR support.
+- Farmer data review and correction.
+- Automatic front/back ID card generator.
+- Professional template customizer.
+- Local template storage.
+- Optional bulk PDF processing.
+- PNG, PDF, A4, and ZIP exports.
+- Installable offline PWA.
+- Privacy and security documentation.
+- Database/local-storage documentation.
+- User guide.
+- Test suite and test results.
+- Clear setup and build instructions.
+
+FINAL ACCEPTANCE STATEMENT:
+
+The finished product must be a complete, usable, offline-first Farmer ID Card Maker that processes the supplied AgriStack registration PDFs locally, extracts information accurately, allows the user to verify and customize every card, and downloads the final digital ID cards directly to the device.
+
+Do not stop at a design preview. Build, test, and deliver the complete application.
